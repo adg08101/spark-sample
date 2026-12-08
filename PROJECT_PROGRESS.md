@@ -2,102 +2,96 @@
 
 Last updated: 2026-12-08
 
-This tracker reflects only implementation that can be verified from the repository and validated runtime evidence.
+This tracker reflects implementation verified in code and validated through runtime checks.
 
 ## Phase 1 — Infrastructure
 
 - [x] Docker environment
-- [x] Apache Spark Docker image
-- [x] Persistent Docker container
-- [x] Shared data directory
-- [x] Interactive PySpark console
-- [x] CSV ingestion
-- [x] DataFrame creation
-- [x] Schema inference
-- [x] Record count validation
-- [ ] Parquet read/write validation
+- [x] Apache Spark Docker image (`spark:4.2.1-python3`)
+- [x] Persistent Docker container (`spark-academy`)
+- [x] Shared data directory mapping (`./data` ↔ `/data`)
+- [x] Spark Connect endpoint exposed on `15002`
+- [x] Spark Connect server running in container
+- [x] Python environment configured with required Spark Connect dependencies
 
-## Phase 2 — Web application
+## Phase 2 — Backend platform
 
-Verification basis: `package.json`, `server.js`, `public/index.html`, `public/js/*`.
+Verification basis: `server.js`, `python/*`.
 
-- [x] Node.js environment
-- [x] Express server
-- [x] Mock dashboard
-- [x] Dataset explorer
-- [x] Basic, Intermediate, and Advanced learning modules
-- [x] Mock Spark operations
-- [x] PySpark code viewer
-- [x] SQL code viewer
-- [x] Educational explanations
+- [x] Express server with API routing
+- [x] Python subprocess execution bridge
+- [x] Spark health endpoint (`/api/health`, `/api/spark/health`)
+- [x] Operation registry and operation detail endpoints
+- [x] Real Spark operation execution endpoint
+- [x] Read-only SQL execution endpoint
+- [x] Execution history endpoints
+- [x] Result export endpoint
 
-Notes:
+## Phase 3 — Dataset lifecycle
 
-- Implemented operations are simulated in JavaScript and do not execute real Spark jobs.
-- Planned operations are present in the UI and marked as planned.
+- [x] Dataset registration and listing
+- [x] Sample dataset seeding
+- [x] Dataset upload (`csv`, `json`, `parquet`)
+- [x] Dataset load/preview
+- [x] Dataset schema inspection
+- [x] Persisting derived result datasets (Parquet)
 
-## Phase 3 — Spark integration
+## Phase 4 — Frontend integration
 
-- [ ] Start Spark Connect server
-- [ ] Install compatible Python Spark Connect dependencies
-- [ ] Validate remote Python connection
-- [ ] Implement Python execution service
-- [ ] Integrate Express with Python
-- [ ] Implement Spark connection health check
-- [ ] Display real Spark DataFrames in the UI
+Verification basis: `public/index.html`, `public/js/app.js`.
 
-## Phase 4 — Dataset management
+- [x] Replaced mock execution path with API-driven live execution
+- [x] Live Spark health badges in UI
+- [x] Dataset explorer bound to backend datasets
+- [x] Operation configuration bound to backend operation metadata
+- [x] Real result rendering from Spark API responses
+- [x] Code viewer populated from backend-generated PySpark/SQL
 
-- [x] Initial financial CSV dataset
-- [ ] CSV upload
-- [ ] JSON upload
-- [ ] Parquet upload
-- [ ] Dynamic schema inspection
-- [ ] Real DataFrame preview
-- [ ] Financial dataset generator
+## Phase 5 — Operation coverage
 
-## Phase 5 — Basic Spark operations
+### Basic
 
-- [ ] Select
-- [ ] Filter
-- [ ] Where
-- [ ] WithColumn
-- [ ] Drop
-- [ ] Distinct
-- [ ] Count
-- [ ] OrderBy
-- [ ] Limit
+- [x] `select`
+- [x] `filter`
+- [x] `where`
+- [x] `with_column`
+- [x] `drop`
+- [x] `rename_column`
+- [x] `distinct`
+- [x] `count`
+- [x] `orderby`
+- [x] `limit`
 
-## Phase 6 — Intermediate Spark operations
+### Intermediate
 
-- [ ] GroupBy
-- [ ] Aggregations
-- [ ] Joins
-- [ ] Unions
-- [ ] Data cleaning
-- [ ] Type casting
-- [ ] Pivot
-- [ ] Spark SQL
+- [x] `groupby`
+- [x] `join`
+- [x] `union_by_name`
+- [x] `drop_duplicates`
+- [x] `fill_na`
+- [x] `drop_na`
+- [x] `cast`
+- [x] `when_otherwise`
+- [x] `pivot`
+- [x] `date_functions`
+- [x] Spark SQL (`SELECT` only)
 
-## Phase 7 — Advanced Spark operations
+### Advanced (implemented)
 
-- [ ] Window Functions
-- [ ] Running totals
-- [ ] Rank
-- [ ] Lag and Lead
-- [ ] Broadcast Join
-- [ ] Repartition
-- [ ] Coalesce
-- [ ] Cache and Persist
-- [ ] Shuffle
-- [ ] Execution plans
-- [ ] Financial reconciliation
-- [ ] Medallion Architecture
+- [x] `window_examples`
+- [x] `execution_plan`
 
-## Phase 8 — Testing and quality
+## Phase 6 — Validation evidence
 
-- [ ] Unit testing
-- [ ] Integration testing
-- [ ] Data quality validation
-- [ ] Financial data reconciliation testing
-- [ ] End-to-end UI testing
+- [x] API lint/diagnostics for changed files passed
+- [x] Backend boot smoke check passed
+- [x] Spark health verified connected (`sparkVersion: 4.2.1`)
+- [x] Sample load verified (`transactions.csv` record count = `8`)
+- [x] Filter workflow verified (`amount > 1000` output rows = `4`)
+
+## Phase 7 — Remaining work
+
+- [ ] Add automated unit tests for Python operation handlers
+- [ ] Add API integration tests
+- [ ] Improve complex frontend parameter UX (multi-aggregation, advanced presets)
+- [ ] Add direct export download actions in UI
