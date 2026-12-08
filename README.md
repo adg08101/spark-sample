@@ -492,3 +492,195 @@ Status in this iteration:
 - ETL pipeline implementation.
 
 This README will be updated incrementally as new modules, dependencies, and exercises are introduced.
+
+## 22) Web Application Setup
+
+This section documents the initial local web application for interactive Spark learning in **mock mode**.
+
+### Purpose of This Iteration
+
+- Build a lightweight local dashboard for Spark learning workflows.
+- Simulate Spark-style operations using JavaScript only.
+- Keep backend minimal with Node.js + Express.
+- Do **not** integrate Python, PySpark, Spark Connect, or Docker runtime execution yet.
+
+### Node.js Prerequisites
+
+- Node.js `>= 18` recommended.
+- NPM installed with Node.js.
+
+Verification commands:
+
+```powershell
+node -v
+npm -v
+```
+
+Expected output:
+
+- `node -v` prints a valid Node version.
+- `npm -v` prints a valid NPM version.
+
+### NPM Initialization and Dependency Management
+
+This repository now includes:
+
+- `package.json`
+- `package-lock.json`
+
+Installed dependencies:
+
+- Production: `express`
+- Development: `nodemon`
+
+Install command:
+
+```powershell
+npm install
+```
+
+### Available NPM Scripts
+
+- `npm start`: starts the local Express server.
+- `npm run dev`: starts development mode with Nodemon auto-reload.
+
+### Web Application Project Structure
+
+```text
+spark-sample/
+├── public/
+│   ├── index.html
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── app.js
+│       ├── mock-data.js
+│       └── operations.js
+├── server.js
+├── package.json
+├── package-lock.json
+├── README.md
+└── .gitignore
+```
+
+### Application Startup
+
+From repository root:
+
+```powershell
+npm install
+npm start
+```
+
+Development mode:
+
+```powershell
+npm run dev
+```
+
+Local URL:
+
+- Application: `http://localhost:3000`
+- Health endpoint: `http://localhost:3000/api/health`
+
+### Health Check API
+
+Endpoint:
+
+- `GET /api/health`
+
+Response example:
+
+```json
+{
+  "status": "ok",
+  "app": "Spark Academy - Financial Data Playground",
+  "mode": "mock",
+  "sparkConnection": "not_connected",
+  "timestamp": "2026-12-08T00:00:00.000Z"
+}
+```
+
+### Mock UI Functionality
+
+Implemented sections:
+
+- Header with version, mock mode, Spark status, and learning levels.
+- Sidebar with Basic, Intermediate, and Advanced operation catalog.
+- Dataset explorer with synthetic financial datasets.
+- Operation configuration panel with dynamic parameters.
+- Code viewer for generated PySpark/SQL examples.
+- Results panel with simulated DataFrame outputs and metrics.
+- Educational explanation panel per operation.
+
+Predefined datasets:
+
+- Customers
+- Accounts
+- Transactions
+- Invoices
+- Payments
+- Exchange Rates
+
+Supported mock operations (implemented):
+
+- Select
+- Filter
+- WithColumn
+- Count
+- Distinct
+- OrderBy
+- Limit
+- GroupBy
+- Sum
+- Average
+- Inner Join
+
+Planned operations are visible and explicitly labeled as **Planned** in the UI.
+
+### Current Implementation Limitations
+
+- All processing is simulated in browser JavaScript.
+- No real Spark execution.
+- No Spark Connect calls.
+- No Python execution.
+- No Docker runtime interaction from web app.
+- Mock upload area does not persist or parse files in this iteration.
+
+### Current vs Planned Architecture (Mermaid)
+
+```mermaid
+flowchart LR
+    subgraph Current_Implementation[Current Implementation - Mock Only]
+        A[Browser UI]
+        B[Express Server\nlocalhost:3000]
+        C[Mock Data + JS Operations]
+        A --> B
+        B --> C
+    end
+
+    subgraph Planned_Integration[Planned Integration - Future Iteration]
+        D[Python Client]
+        E[Spark Connect\nlocalhost:15002]
+        F[Spark Runtime in Docker]
+        G[Parquet/CSV/JSON Storage]
+        D --> E
+        E --> F
+        F --> G
+    end
+
+    A -. future API/bridge .-> D
+```
+
+### Future Python and Spark Integration (Not Implemented Yet)
+
+Planned next steps:
+
+1. Add backend routes to trigger controlled Python workflows.
+2. Connect those workflows to Spark Connect.
+3. Execute operations on real datasets with Spark.
+4. Preserve current educational UI while replacing simulated result engine.
+
+Status note:
+
+- The web application is currently a **local educational simulator** and should not be interpreted as a real Spark execution environment.

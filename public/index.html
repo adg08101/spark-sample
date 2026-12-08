@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spark Academy — Financial Data Playground</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="top-header">
+            <div>
+                <h1>Spark Academy — Financial Data Playground</h1>
+                <p class="version">Version 0.1.0 · Learning Sandbox</p>
+            </div>
+            <div class="header-badges">
+                <span class="badge mock">Mock Mode</span>
+                <span class="badge danger">Spark: Not connected</span>
+                <span class="badge">Basic</span>
+                <span class="badge">Intermediate</span>
+                <span class="badge">Advanced</span>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <aside class="panel sidebar">
+                <h2>Learning Modules</h2>
+                <p class="subtle">Select an operation to configure and execute simulated processing.</p>
+                <div id="operationList" class="operation-list" aria-label="Spark operation list"></div>
+            </aside>
+
+            <section class="content-grid">
+                <section class="panel" id="datasetExplorer">
+                    <h2>Dataset Explorer</h2>
+                    <div class="control-row">
+                        <label for="datasetSelect">Dataset</label>
+                        <select id="datasetSelect" aria-label="Dataset selector"></select>
+                    </div>
+
+                    <div class="upload-box" role="region" aria-label="Mock upload area">
+                        <p><strong>Mock upload area</strong> (CSV, JSON, Parquet)</p>
+                        <p class="subtle">Upload is simulated in this iteration. No files are persisted or processed by
+                            Spark.</p>
+                        <input id="mockUpload" type="file" accept=".csv,.json,.parquet" />
+                    </div>
+
+                    <div class="dataset-meta" id="datasetMeta"></div>
+                    <div class="table-wrap">
+                        <table id="datasetPreviewTable"></table>
+                    </div>
+                </section>
+
+                <section class="panel" id="operationConfig">
+                    <h2>Operation Configuration</h2>
+                    <div id="operationInfo" class="op-info empty-state">Select an operation from the sidebar.</div>
+                    <form id="operationForm" class="operation-form"></form>
+                    <div class="btn-row">
+                        <button id="executeBtn" class="btn primary" type="button">Execute (Simulated)</button>
+                        <button id="resetBtn" class="btn" type="button">Reset</button>
+                    </div>
+                </section>
+
+                <section class="panel" id="codeViewer">
+                    <h2>Code Viewer</h2>
+                    <p class="subtle">Generated examples update based on selected operation and parameters.</p>
+                    <div class="code-grid">
+                        <div>
+                            <h3>PySpark</h3>
+                            <pre><code id="pysparkCode"># Select an operation to generate code.</code></pre>
+                        </div>
+                        <div>
+                            <h3>SQL</h3>
+                            <pre><code id="sqlCode">-- SQL shown when applicable.</code></pre>
+                        </div>
+                    </div>
+                    <button id="copyCodeBtn" class="btn" type="button">Copy Code</button>
+                    <p id="copyMessage" class="subtle"></p>
+                </section>
+
+                <section class="panel" id="resultsPanel">
+                    <h2>Results Panel</h2>
+                    <div id="resultStats" class="result-stats empty-state">Run an operation to see simulated output.
+                    </div>
+                    <div class="table-wrap">
+                        <table id="resultsTable"></table>
+                    </div>
+                    <div class="btn-row">
+                        <button id="clearResultsBtn" class="btn" type="button">Clear Results</button>
+                    </div>
+                </section>
+
+                <section class="panel" id="educationPanel">
+                    <h2>Educational Explanation</h2>
+                    <div id="educationContent" class="empty-state">Choose an operation to see conceptual and interview
+                        guidance.</div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+</body>
+
+</html>
