@@ -16,10 +16,10 @@ This project teaches Apache Spark through hands-on infrastructure setup, Spark C
 
 ### Current Iteration Scope
 
-This iteration documents infrastructure and Python environment setup only.
+This iteration documents validated infrastructure, first real PySpark CSV exercise milestones, and the existing mock web application.
 
-- ✅ Included: WSL 2, Docker Desktop, Spark image/container, Python `venv`, Spark Connect setup guidance.
-- ⏳ Deferred intentionally: ETL implementation and additional Python dependencies.
+- ✅ Included: WSL 2, Docker Desktop, Spark image/container, Python `venv`, shared data mount, validated CSV ingestion and DataFrame checks, and mock web UI.
+- ⏳ Deferred intentionally: Spark Connect server activation, Python Spark Connect client integration, and real Spark execution from the web app.
 
 ## 2) Technology Stack
 
@@ -34,6 +34,9 @@ This iteration documents infrastructure and Python environment setup only.
 | Python environment | `venv` | Verified locally |
 | Python version | `3.11.0` | Verified locally |
 | Installed Python packages | `pip 26.3`, `setuptools 65.5.0` | Verified locally |
+| Node.js runtime | Node.js | Verified locally |
+| Web server | Express.js | Implemented |
+| Dev server tooling | Nodemon | Implemented |
 | IDE | Visual Studio Code | Required |
 | Source control | Git | Required |
 | Testing framework | Pytest | Planned for next phase |
@@ -46,16 +49,16 @@ flowchart LR
     A[Windows Host] --> B[Python 3.11 venv\nVS Code + scripts]
     B -->|Spark Connect gRPC\nsc://localhost:15002| C[Spark Connect Server in Docker]
     C --> D[Apache Spark 4.2.1 Runtime]
-    D --> E[Local files\nCSV / JSON / Parquet]
+    D --> E[Shared data mount\n/data <-> ./data]
     D --> F[Spark UI container:4040]
-    F --> G[Host browser localhost:4041]
+    F --> G[Host browser localhost:4040]
 ```
 
 ### Port Clarification
 
 - Spark Connect endpoint: `15002` (gRPC API for clients).
 - Spark UI endpoint: `4040` (inside container, HTTP UI).
-- Current host mapping in this workspace: `4041 -> 4040`.
+- Current host mappings in this workspace: `4040 -> 4040` and `15002 -> 15002`.
 
 ## 4) Technical Prerequisites
 
@@ -142,7 +145,7 @@ Expected output:
 The current repository environment has this image:
 
 - `spark:4.2.1-python3` (verified with `docker images`).
-- Spark runtime `4.2.1` (verified with `docker exec spark-connect /opt/spark/bin/spark-submit --version`).
+- Spark runtime `4.2.1` (verified with `docker exec spark-academy /opt/spark/bin/spark-submit --version`).
 
 ### CMD Commands (Spark image pull)
 
@@ -167,20 +170,36 @@ Why this is needed:
 
 ### Verified Current Container
 
-- Name: `spark-connect`
+- Name: `spark-academy`
 - Image: `spark:4.2.1-python3`
-- Ports: `127.0.0.1:15002->15002/tcp`, `127.0.0.1:4041->4040/tcp`
+- Ports: `127.0.0.1:4040->4040/tcp`, `127.0.0.1:15002->15002/tcp`
+
+### Current Working Container Configuration (PowerShell)
+
+```powershell
+docker run -d --name spark-academy -p 127.0.0.1:4040:4040 -p 127.0.0.1:15002:15002 -v "${PWD}/data:/data" spark:4.2.1-python3 sleep infinity
+```
+
+Parameter explanation:
+
+- `-d`: runs the container in detached mode.
+- `--name spark-academy`: assigns a stable container name for operations.
+- `-p 127.0.0.1:4040:4040`: maps host localhost `4040` to container `4040` for Spark UI.
+- `-p 127.0.0.1:15002:15002`: maps host localhost `15002` to container `15002` for Spark Connect endpoint exposure.
+- `-v "${PWD}/data:/data"`: mounts the project `data` directory into container path `/data`.
+- `spark:4.2.1-python3`: selects the validated Spark image.
+- `sleep infinity`: keeps the container alive without auto-starting Spark jobs.
 
 ### CMD Commands (container create/start)
 
 ```cmd
-docker run -d --name spark-connect -p 127.0.0.1:15002:15002 -p 127.0.0.1:4041:4040 spark:4.2.1-python3 sleep infinity
+docker run -d --name spark-academy -p 127.0.0.1:4040:4040 -p 127.0.0.1:15002:15002 -v "%CD%/data:/data" spark:4.2.1-python3 sleep infinity
 ```
 
 ### PowerShell Commands (container create/start)
 
 ```powershell
-docker run -d --name spark-connect -p 127.0.0.1:15002:15002 -p 127.0.0.1:4041:4040 spark:4.2.1-python3 sleep infinity
+docker run -d --name spark-academy -p 127.0.0.1:4040:4040 -p 127.0.0.1:15002:15002 -v "${PWD}/data:/data" spark:4.2.1-python3 sleep infinity
 ```
 
 ### CMD Commands (container management)
@@ -188,10 +207,11 @@ docker run -d --name spark-connect -p 127.0.0.1:15002:15002 -p 127.0.0.1:4041:40
 ```cmd
 docker ps
 docker ps -a
-docker logs spark-connect
-docker stop spark-connect
-docker start spark-connect
-docker rm spark-connect
+docker logs spark-academy
+docker stop spark-academy
+docker start spark-academy
+docker exec spark-academy ls -la /data/samples
+docker rm spark-academy
 ```
 
 ### PowerShell Commands (container management)
@@ -199,10 +219,17 @@ docker rm spark-connect
 ```powershell
 docker ps
 docker ps -a
-docker logs spark-connect
-docker stop spark-connect
-docker start spark-connect
-docker rm spark-connect
+docker logs spark-academy
+docker stop spark-academy
+docker start spark-academy
+docker exec spark-academy ls -la /data/samples
+docker rm spark-academy
+```
+
+### Interactive PySpark Console
+
+```powershell
+docker exec -it spark-academy /opt/spark/bin/pyspark
 ```
 
 Why this is needed:
@@ -215,13 +242,13 @@ Why this is needed:
 ### CMD Commands (Spark runtime version)
 
 ```cmd
-docker exec spark-connect /opt/spark/bin/spark-submit --version
+docker exec spark-academy /opt/spark/bin/spark-submit --version
 ```
 
 ### PowerShell Commands (Spark runtime version)
 
 ```powershell
-docker exec spark-connect /opt/spark/bin/spark-submit --version
+docker exec spark-academy /opt/spark/bin/spark-submit --version
 ```
 
 Expected output:
@@ -234,7 +261,13 @@ Expected output:
 Spark UI and Spark Connect are different endpoints:
 
 - Spark Connect: `sc://localhost:15002` (gRPC).
-- Spark UI: `http://localhost:4041` in current mapping (`4041 -> 4040`).
+- Spark UI: `http://localhost:4040` in current mapping (`4040 -> 4040`).
+
+Important behavior notes:
+
+- Publishing port `15002` does **not** automatically start the Spark Connect server.
+- The container is intentionally kept alive with `sleep infinity`.
+- PySpark is currently started manually from the container with `docker exec -it spark-academy /opt/spark/bin/pyspark`.
 
 If you prefer host port `4040`, recreate the container with:
 
@@ -394,7 +427,25 @@ spark-sample/
 ├── .git/
 ├── .gitignore
 ├── .venv/
-└── README.md
+├── data/
+│   ├── samples/
+│   │   └── transactions.csv
+│   ├── uploads/
+│   └── output/
+├── node_modules/
+├── package-lock.json
+├── package.json
+├── public/
+│   ├── css/
+│   │   └── styles.css
+│   ├── index.html
+│   └── js/
+│       ├── app.js
+│       ├── mock-data.js
+│       └── operations.js
+├── PROJECT_PROGRESS.md
+├── README.md
+└── server.js
 ```
 
 ### Recommended target structure (incremental)
@@ -447,7 +498,7 @@ Status in this iteration:
 | --- | --- | --- |
 | `docker: Cannot connect to the Docker daemon` | Docker Desktop not running | Start Docker Desktop and rerun `docker info`. |
 | WSL distro shows version `1` | WSL2 not enabled/default | Run `wsl --set-default-version 2` and convert distro if needed. |
-| Port binding error on `4040` or `15002` | Port already in use | Change host port mapping (for example UI `4041:4040`). |
+| Port binding error on `4040` or `15002` | Port already in use | Change host port mapping (for example UI `4041:4040` or `18040:4040`). |
 | Python not from `.venv` | Environment not activated | Activate `.venv` and verify with `where python` / `Get-Command python`. |
 | Spark Connect session fails | Client package mismatch or server unavailable | Align `pyspark` with Spark server version and verify container is running. |
 | Spark UI unreachable | Wrong URL/port mapping | Check `docker ps` and open mapped host port, not container internal port directly. |
@@ -482,7 +533,7 @@ Status in this iteration:
 - WSL/Docker/Python setup documentation.
 - Spark Docker image tag verification (`spark:4.2.1-python3`).
 - Spark runtime verification (`4.2.1`) from inside container.
-- Running container and port mapping verification (`15002`, `4041->4040`).
+- Running container and port mapping verification (`4040->4040`, `15002->15002`).
 
 ### Pending (intentionally deferred)
 
@@ -684,3 +735,180 @@ Planned next steps:
 Status note:
 
 - The web application is currently a **local educational simulator** and should not be interpreted as a real Spark execution environment.
+
+## 23) Shared Data Directory Configuration
+
+### Validated project directory layout
+
+```text
+data/
+├── samples/
+│   └── transactions.csv
+├── uploads/
+└── output/
+```
+
+Directory responsibilities:
+
+- `data/samples/`: curated static sample inputs for learning exercises.
+- `data/uploads/`: reserved location for future user-uploaded files.
+- `data/output/`: reserved location for Spark-generated outputs.
+
+Filesystem mapping:
+
+- Windows host path: `./data`
+- Container path: `/data`
+
+Important note:
+
+- Spark reads files using **container paths**, for example `/data/samples/transactions.csv`.
+
+## 24) First Validated Financial Dataset
+
+Validated dataset location:
+
+```text
+data/samples/transactions.csv
+```
+
+Current validated dataset profile:
+
+- Records: `8`
+- Columns: `7`
+- All columns are currently nullable (inferred schema behavior).
+
+Validated Spark schema:
+
+| Column | Data type |
+| --- | --- |
+| `transaction_id` | `IntegerType` |
+| `account_id` | `IntegerType` |
+| `type` | `StringType` |
+| `amount` | `DoubleType` |
+| `currency` | `StringType` |
+| `transaction_date` | `DateType` |
+| `status` | `StringType` |
+
+Schema guidance:
+
+- Schema inference is appropriate for this initial learning exercise.
+- For production financial applications, use explicit schemas and `DecimalType` for monetary values.
+
+## 25) Validated PySpark Operations (Executed)
+
+Validated code:
+
+```python
+df = spark.read.csv(
+    "/data/samples/transactions.csv",
+    header=True,
+    inferSchema=True
+)
+
+df.show()
+df.printSchema()
+df.count()
+```
+
+Validated record count result:
+
+```text
+8
+```
+
+Operation purpose summary:
+
+- `spark.read.csv(...)`: performs CSV ingestion and DataFrame creation.
+- `header=True`: uses the first row as column headers.
+- `inferSchema=True`: enables automatic data type inference.
+- `df.show()`: action that triggers execution and previews rows.
+- `df.printSchema()`: action-style inspection for inferred schema tree.
+- `df.count()`: action that triggers execution and validates row cardinality.
+
+Spark execution concepts:
+
+- Transformations define logical plans.
+- Actions trigger actual execution.
+- Spark uses lazy evaluation and delays execution until an action is called.
+
+## 26) Upcoming Learning Exercises (Planned)
+
+The following examples are planned exercises and are **not documented as validated yet**:
+
+```python
+df.select("transaction_id", "amount", "status").show()
+
+df.filter(df.amount > 1000).show()
+
+df.groupBy("type").count().show()
+
+df.groupBy("type").sum("amount").show()
+```
+
+Spark SQL planned exercise:
+
+```python
+df.createOrReplaceTempView("transactions")
+
+spark.sql("""
+    SELECT
+        type,
+        COUNT(*) AS total_transactions,
+        SUM(amount) AS total_amount
+    FROM transactions
+    GROUP BY type
+""").show()
+```
+
+## 27) Project Progress Tracking
+
+Detailed milestone tracking is maintained in:
+
+- [`PROJECT_PROGRESS.md`](./PROJECT_PROGRESS.md)
+
+This file is the canonical source for phase-by-phase completion status.
+
+## 28) PowerShell vs CMD Path Syntax Notes
+
+When mounting local volumes with Docker on Windows:
+
+- PowerShell example:
+
+```powershell
+-v "${PWD}/data:/data"
+```
+
+- CMD example:
+
+```cmd
+-v "%CD%/data:/data"
+```
+
+If mounting fails:
+
+- Confirm you are in repository root before running `docker run`.
+- Ensure Docker Desktop file sharing includes your project drive/path.
+- Use `docker exec spark-academy ls -la /data/samples` to verify visibility.
+
+## 29) Current Status, Limitations, and Next Milestones
+
+### Current status
+
+- Infrastructure and local Spark container setup are validated.
+- Shared host/container data mapping is validated.
+- Initial financial CSV ingestion and DataFrame validation are completed.
+- Mock web application remains active for UI learning workflows.
+
+### Current limitations
+
+- Spark Connect server is not started yet.
+- Python Spark Connect client is not integrated.
+- Web UI operations are still simulated in JavaScript.
+- No real Spark job execution from web routes in this iteration.
+
+### Next implementation milestones
+
+1. Start Spark Connect server process explicitly inside container.
+2. Install and validate compatible Python Spark Connect dependencies.
+3. Validate remote Spark session creation from Python client.
+4. Add backend Python execution service and Express integration.

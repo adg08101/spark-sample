@@ -29,3 +29,6 @@ Thumbs.db
 
 # Node.js
 node_modules/
+
+data/uploads/*
+data/output/*
