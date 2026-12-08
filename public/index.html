@@ -27,7 +27,7 @@
         <main class="dashboard-grid">
             <aside class="panel sidebar">
                 <h2>Learning Modules</h2>
-                <p class="subtle">Select an operation to configure and execute simulated processing.</p>
+                <p class="subtle">Select an operation to configure and execute real Spark processing.</p>
                 <div id="operationList" class="operation-list" aria-label="Spark operation list"></div>
             </aside>
 
@@ -39,10 +39,9 @@
                         <select id="datasetSelect" aria-label="Dataset selector"></select>
                     </div>
 
-                    <div class="upload-box" role="region" aria-label="Mock upload area">
-                        <p><strong>Mock upload area</strong> (CSV, JSON, Parquet)</p>
-                        <p class="subtle">Upload is simulated in this iteration. No files are persisted or processed by
-                            Spark.</p>
+                    <div class="upload-box" role="region" aria-label="Dataset upload area">
+                        <p><strong>Upload dataset</strong> (CSV, JSON, Parquet)</p>
+                        <p class="subtle">Files are uploaded to backend storage and processed with Spark Connect.</p>
                         <input id="mockUpload" type="file" accept=".csv,.json,.parquet" />
                     </div>
 
@@ -57,7 +56,7 @@
                     <div id="operationInfo" class="op-info empty-state">Select an operation from the sidebar.</div>
                     <form id="operationForm" class="operation-form"></form>
                     <div class="btn-row">
-                        <button id="executeBtn" class="btn primary" type="button">Execute (Simulated)</button>
+                        <button id="executeBtn" class="btn primary" type="button">Execute</button>
                         <button id="resetBtn" class="btn" type="button">Reset</button>
                     </div>
                 </section>
@@ -81,7 +80,7 @@
 
                 <section class="panel" id="resultsPanel">
                     <h2>Results Panel</h2>
-                    <div id="resultStats" class="result-stats empty-state">Run an operation to see simulated output.
+                    <div id="resultStats" class="result-stats empty-state">Run an operation to see Spark output.
                     </div>
                     <div class="table-wrap">
                         <table id="resultsTable"></table>
