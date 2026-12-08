@@ -1,0 +1,28 @@
+{
+  "name": "spark-sample",
+  "version": "1.0.0",
+  "description": "Professional learning repository for Apache Spark and PySpark, focused on practical Data Engineering skills and a real-world sales ETL pipeline.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adg08101/spark-sample.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/adg08101/spark-sample/issues"
+  },
+  "homepage": "https://github.com/adg08101/spark-sample#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
