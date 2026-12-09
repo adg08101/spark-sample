@@ -212,6 +212,62 @@ Example payload:
 
 ---
 
+## Databricks Notes (from your new files)
+
+I reviewed the new notebook archive `8.+Dataframes+y+Datasets+en+Databricks.dbc` (contains `Dataframes y Datasets en Databricks.sql`).
+
+Key learning flow in that notebook:
+
+- Create nested `Row` objects and build DataFrames with arrays/structs.
+- Use `display(df)` to inspect tables in Databricks notebooks.
+- Combine DataFrames with `union`.
+- Persist and reload Parquet files.
+- Flatten nested arrays with `explode` + `selectExpr`.
+- Filter with `filter` / `where` and boolean conditions.
+- Handle nulls with `fillna` and null checks (`isNull`).
+- Aggregate with `groupBy`, `agg`, `countDistinct`, `describe`.
+- Convert to pandas for plotting and visualize in notebook output.
+
+### How Databricks works (quick view)
+
+- **Workspace + notebooks:** You develop in notebooks (Python/SQL/Scala/R) and run cells interactively.
+- **Compute clusters:** Code runs on managed Spark clusters; sessions share Spark context per attached compute.
+- **Lakehouse data model:** Typical storage is Delta/Parquet on cloud object storage with ACID support via Delta Lake.
+- **Job orchestration:** Notebooks/scripts can be productionized as scheduled Jobs.
+- **Data + ML platform:** Databricks combines ETL, SQL analytics, governance, and ML workflows in one platform.
+
+### `dbutils` focus
+
+Your notebook already uses:
+
+```python
+dbutils.fs.rm("/tmp/databricks-df-example.parquet", True)
+```
+
+That command recursively removes a path (second argument `True` = recursive).
+
+Common `dbutils` utilities you’ll use most:
+
+- **`dbutils.fs`**: file operations in DBFS/mounted storage (`ls`, `rm`, `cp`, `mv`, `mkdirs`, `head`, `put`).
+- **`dbutils.widgets`**: notebook parameters (`text`, `dropdown`, `get`) for reusable pipelines.
+- **`dbutils.secrets`**: read secrets safely from secret scopes (`get`) instead of hardcoding credentials.
+- **`dbutils.notebook`**: compose notebook workflows (`run`, `exit`).
+
+Path tips:
+
+- Use `dbfs:/...` for DBFS URIs (portable style).
+- `/dbfs/...` maps DBFS to local driver filesystem view.
+- Keep production paths outside temporary folders (`/tmp`) when data should persist.
+
+### Official URLs
+
+- Databricks base page: `https://www.databricks.com/`
+- Databricks docs home: `https://docs.databricks.com/`
+- Databricks Utilities (`dbutils`) docs: `https://docs.databricks.com/en/dev-tools/databricks-utils.html`
+- Databricks learning hub: `https://www.databricks.com/learn`
+
+---
+
 ## Progress Tracking
 
 See `PROJECT_PROGRESS.md` for phase-level checklist and verification summary.
